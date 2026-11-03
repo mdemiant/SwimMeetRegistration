@@ -32,12 +32,43 @@ def extraordinary(num_events):
         cost = cost*0.85
     return cost
 
+''' This function works the matrix generating data for the clubs, saving the clubs names, swimmers from each club and the money spent from each club'''
+def teamstats(swimmatrixx):
+    clubs=[]
+    swimmersintheclub=[]
+    totalswimmers=[]
+
+    for x in swimmatrixx:
+        teamname=x[1]
+        totalpaid=x[6]
+
+        if teamname in clubs:
+            for x in range(len(clubs)):
+                if clubs[x]==teamname:
+                    swimmersintheclub[x]+=1
+                    totalswimmers[x]+=totalpaid
+        else:
+            clubs.append(teamname)
+            swimmersintheclub.append(1)
+            totalswimmers.append(totalpaid)
+
+    '''For the looks and to print the info of the clubs'''
+    
+    print()
+    print("--------------------------------")
+    print("           Club stats           ")
+    print("--------------------------------")
+    print()
+    for x in range(len(clubs)):
+        print(clubs[x],swimmersintheclub[x],totalswimmers[x])
+
+        
     '''This function helps organize the program'''
 def main():
+
     '''Lists to save the data of the user'''   
-    swimmers = []
-    totals = []
-    leap_years_status = []
+
+    swimmersmatrixxx=[]
     
     print("\nMEET REGISTRATION 2026\n")
     print("Avaible events:\t 50 free, 100 free, 200 free,400 free, 800 free, 1500 free, 50 fly, 100 fly, 200 fly, 50 back, 100 back,\n200 back, 50 breastroke, 100 breastroke, 200 breastroke.")
@@ -54,6 +85,11 @@ def main():
             name = input("Insert name: ")
             
             '''Use of nested loops following the second while to make sure the user gives a positive number'''
+        '''Adding club to the main so the code can run with many clubs'''
+        club= input("Insert club's name:")
+        while len(club)==0:
+            print("Insert a club's name")
+            club=input("Insert club:")
             
         age = int(input("Age: "))
         while age <= 0:
@@ -85,6 +121,8 @@ def main():
         we can secure that the number isn't negative causing trouble with the base fee'''
 
         want_extra = input("\nDo you want to add extraordinary events? (yes/no):")
+        
+        selected_events=[]
 
         if want_extra == "yes":
             extra_count = int(input("Number of extraordinary events: "))
@@ -94,7 +132,7 @@ def main():
                 
                 '''With this list we save the user extraordinary events'''
 
-            selected_events = []
+            
             
             '''With this loop we give the user the chance to choose their events'''
 
@@ -116,43 +154,73 @@ def main():
         extra_cost = extraordinary(extra_count)
         total_payment = base+extra_cost
 
-        '''With the .append we add to the lists made before, the data the user gives'''
-        
-        swimmers.append(name)
-        totals.append(total_payment)
-        leap_years_status.append(born_leap)
+        '''With the .append we add to the matrix made before, the data the user gives with the other lists'''
 
+        swimmersdata=[name, club, age, cat, born_leap, selected_events, total_payment]
+        swimmersmatrixxx.append(swimmersdata)
+
+        '''For the looks and to print the swimmers data'''
+
+        print()
+        print("------Swimmer data------")
         print("\nBase registration fee:", base)
         print("Total price for extraordinary events:", extra_cost)
         print("Total to pay for", name, ":", total_payment)
 
         seguirregistro = input("\nDo you want to add another swimmer? (yes/no):")
 
-    '''We give the summary of the registration'''
+    '''We give the summary of the registration with the matrix and adding the looks(making it look preetier with lines)'''
     
-    if len(swimmers) > 0:
+    if len(swimmersmatrixxx) > 0:
+        print()
+        print("-------------------------------")
         print("\nFINAL REGISTRATION SUMMARY")
+        print("-------------------------------")
         
 
         total_income = 0
         leap_year_count = 0
 
-        '''This loop helps to registrate the data of all the swimmers'''
+        '''This loop helps to registrate the data of each swimmer'''
         
-        for x in range(len(swimmers)):
-            print(f"\n{x + 1}. {swimmers[x]} - Total Paid: {totals[x]}")
-            total_income += totals[x]
-            if leap_years_status[x]:
-                leap_year_count += 1
+        for x in range(len(swimmersmatrixxx)):
+            row=swimmersmatrixxx[x]
+            name=row[0]
+            club=row[1]
+            leap=row[4]
+            events=row[5]
+            total=row[6]
 
-        average_income = total_income / len(swimmers)
-        
-        
-        print("\nSwimmers registrated:", len(swimmers))
+            total_income=total_income+total
+            if row[4]:
+                leap_year_count+=1
+
+            '''Use of strings'''
+            eventstring=""
+            if len(events)>0:
+               for x in range(len(events)):
+                   if x==0:
+                       eventstring=events[x]
+                   else:
+                       eventstring=eventstring+", "+events[x]
+            else:
+               eventstring="None"
+
+            print(f"{x+1}. {name} {club}-Total: ${total} | Extraordinary events: {eventstring}")
+
+        averageincome=total_income/len(swimmersmatrixxx)
+
+        print()
+        print("-------------------------------")
+        print("\nSwimmers registrated:", len(swimmersmatrixxx))
         print("\nTotal:", total_income, "pesos")
-        print("\nAverage payment per swimmer:", average_income, "pesos")
+        print("\nAverage payment per swimmer:", averageincome, "pesos")
         print("\nSwimmers born in leap years:", leap_year_count)
-      
+        
+        
+        teamstats(swimmersmatrixxx)
+
 
 
 main()
+
