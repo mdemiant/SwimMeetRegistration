@@ -1,3 +1,8 @@
+# Imported the tabulate library (install via: pip install tabulate) to
+# avoid having to create the tables in the code by hand, in this case
+# using fancy_grid to have a nicely formatted table.
+from tabulate import tabulate
+
 # Official list of events in the meet
 AVAILABLE_EVENTS = [
     "50 free", "100 free", "200 free", "400 free", "800 free", "1500 free",
@@ -7,13 +12,16 @@ AVAILABLE_EVENTS = [
 ]
 
 
-# With this function we can determine if the year the user was born is a leap year or not, by dividing the year and checking if it has residue or not
+# With this function we can determine if the year the user was born is a
+# leap year or not, by dividing the year and checking if it has residue or
+# not
 def is_leap_year(year):
     return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
 
 
 # With this function we can categorize the age of the user
-# Returns a message when the swimmer is under 11 years old so the registration stops
+# Returns a message when the swimmer is under 11 years old so the
+# registration stops
 def category(age):
     if 11 <= age <= 12:
         return "11-12 years old"
@@ -34,7 +42,8 @@ def calculate_base_fee():
     return 1000
 
 
-# This function calculates the cost of the extraordinary events (15% discount if more than 3)
+# This function calculates the cost of the extraordinary events (15%
+# discount if more than 3)
 def extraordinary(num_events):
     cost = num_events * 300
     if num_events > 3:
@@ -42,7 +51,8 @@ def extraordinary(num_events):
     return cost
 
 
-# To increase complexity in the usage of strings using .strip() and .split(), and capitalizes each word consistently
+# To increase complexity in the usage of strings using .strip() and
+# .split(), and capitalizes each word consistently
 def format_text(text):
     words = text.strip().split()
     formatted = ""
@@ -56,7 +66,9 @@ def format_text(text):
     return formatted
 
 
-# In this function we generate a type of ID using strings, giving the first 3 letters of the club-the initials of the swimmer name-the age of the swimmer.
+# In this function we generate a type of ID using strings, giving the
+# first 3 letters of the club-the initials of the swimmer name-the age of
+# the swimmer.
 def generate_swimmer_id(name, club, age):
     clean_club = club.replace(" ", "")
     club_code = clean_club[:3].upper()
@@ -71,11 +83,24 @@ def generate_swimmer_id(name, club, age):
     return club_code + "-" + initials + "-" + str(age)
 
 
-# It saves the data of the swimmer in a file with "w" (write).
+# Saves the data of the swimmers in a file with "w" (write).
+# ALGORITHM:
+# - Input: Two-dimensional matrix of registered swimmers (swimmatrixx) and
+#   target file path (filename).
+# - Process:
+#   1. Open the target file in write ("w") mode.
+#   2. Iterate through each swimmer row in swimmatrixx.
+#   3. Join the list of extraordinary events into a single string separated
+#      by ";" (or "None" if empty).
+#   4. Concatenate all 8 fields of the swimmer separated by "|" and write
+#      the formatted line into the file.
+#   5. Close the file stream.
+# - Output: Writes all swimmer records to disk (registrations.txt) and prints
+#   a confirmation message in the console.
 def save_to_file(swimmatrixx, filename):
     f = open(filename, "w")
     for row in swimmatrixx:
-        # It agregates the extraordinary events into a string separated with ;.
+        # Aggregates the extraordinary events into a string separated with ;.
         events_str = "None"
         if len(row[5]) > 0:
             events_str = ""
@@ -85,7 +110,8 @@ def save_to_file(swimmatrixx, filename):
                 else:
                     events_str = events_str + ";" + row[5][i]
 
-        # It saves all the data of the swimmer separated with |, ex. name, age, club, etc. and agregates the ID.
+        # Saves all the data of the swimmer separated with |, ex. name, age,
+        # club, etc. and adds the ID.
         line = (
             row[0] + "|" +
             row[1] + "|" +
@@ -101,7 +127,18 @@ def save_to_file(swimmatrixx, filename):
     print("\nData successfully saved to", filename)
 
 
-# Reads the file with "r" (read) and inserts the data into a matrix, also using strip() and split() to mantain clean the data.
+# Reads the file with "r" (read) and inserts the data into a matrix, also
+# using strip() and split() to maintain clean data.
+# ALGORITHM:
+# - Input: Source file path (filename) containing pipe-delimited swimmer records.
+# - Process:
+#   1. Initialize an empty matrix (loaded_matrix) and open filename in read ("r") mode.
+#   2. Read each line, strip whitespace, and split fields by "|".
+#   3. Cast fields back to their original data types (age -> int, born_leap -> bool,
+#      events -> list split by ";", total_payment -> float).
+#   4. Append the reconstructed 8-element row into loaded_matrix and close the file.
+# - Output: Returns loaded_matrix with all restored swimmer records and prints
+#   the total number of loaded swimmers.
 def load_from_file(filename):
     loaded_matrix = []
     f = open(filename, "r")
@@ -122,12 +159,37 @@ def load_from_file(filename):
             total_payment = float(parts[6])
             swimmer_id = parts[7]
 
-            loaded_matrix.append([name, club, age, cat, born_leap, events, total_payment, swimmer_id])
+            loaded_matrix.append(
+                [
+                    name,
+                    club,
+                    age,
+                    cat,
+                    born_leap,
+                    events,
+                    total_payment,
+                    swimmer_id
+                ]
+            )
     f.close()
+    print(f"\nLoaded {len(loaded_matrix)} swimmer(s) from {filename}.")
     return loaded_matrix
 
 
-# This function works the matrix generating data for the clubs, saving the club names, swimmers from each club, and the money spent by each club, and with the function "report_file" export the club statistics into a file.
+# This function works the matrix generating data for the clubs, saving the
+# club names, swimmers from each club, and the money spent by each club,
+# and with report_file export the club statistics into a file.
+# ALGORITHM:
+# - Input: Matrix of registered swimmers (swimmatrixx) and output report file
+#   name (report_file).
+# - Process:
+#   1. Initialize parallel lists for unique clubs, swimmer counts, and total fees.
+#   2. Loop through swimmatrixx; if the club already exists, increment its
+#      swimmer count and accumulate its total payment; otherwise append a new club.
+#   3. Build a summary matrix and render it in the console with tabulate.
+#   4. Open report_file in write ("w") mode, write the club statistics, and close it.
+# - Output: Prints the formatted Club Stats table in the console and exports
+#   the plain-text report to meet_summary.txt.
 def teamstats(swimmatrixx, report_file):
     clubs = []
     swimmersintheclub = []
@@ -147,24 +209,56 @@ def teamstats(swimmatrixx, report_file):
             swimmersintheclub.append(1)
             totalswimmers.append(totalpaid)
 
-    # For the looks and to print the info of the clubs
-    print("\n--------------------------------")
-    print("           Club stats           ")
-    print("--------------------------------")
+    # With the library tabulate, the club statistics were formatted into a
+    # clean table.
+    club_table = []
     for i in range(len(clubs)):
-        print(f"Club: {clubs[i]} | Swimmers: {swimmersintheclub[i]} | Total paid: ${totalswimmers[i]}")
+        club_table.append(
+            [clubs[i], swimmersintheclub[i], f"${totalswimmers[i]}"])
+
+    print("\n--- CLUB STATS ---")
+    print(
+        tabulate(
+            club_table,
+            headers=[
+                "Club",
+                "Swimmers",
+                "Total Paid"],
+            tablefmt="fancy_grid"))
 
     # Exports the club statistics to a summary text file
     f = open(report_file, "w")
     f.write("MEET REGISTRATION 2026 - CLUB REPORT\n")
     f.write("------------------------------------\n")
     for i in range(len(clubs)):
-        f.write(f"Club: {clubs[i]} | Swimmers: {swimmersintheclub[i]} | Total paid: ${totalswimmers[i]}\n")
+        f.write(
+            f"Club: {
+                clubs[i]} | Swimmers: {
+                swimmersintheclub[i]} | Total paid: ${
+                totalswimmers[i]}\n")
     f.close()
     print("\nClub report exported to", report_file)
 
 
-# This function was make to make the code more organized and validate the inputs with strip() to ensure that the user doesn´t leave any white spaces, in this function all the data of the swimmer is asked and saved in the matrix instead of in the main function.
+# This function collects all swimmer data, validates the inputs with
+# strip() to ensure that the user doesn´t leave any white spaces, and
+# appends info to the matrix.
+# ALGORITHM:
+# - Input: Active swimmers matrix (swimmersmatrixxx) and interactive user inputs
+#   (name, club, age, birth year, extraordinary events choice/count/names, and
+#   loop continuation answer).
+# - Process:
+#   1. Display official meet events and start a registration loop while answer == "yes".
+#   2. Read and normalize name and club via format_text(), and validate positive age.
+#   3. Determine age category via category(age); stop registration immediately if age < 11.
+#   4. Validate birth year (1910-2026) and check leap year status via is_leap_year().
+#   5. If extraordinary events are requested, validate event count (1-15) and ensure
+#      each event exists in AVAILABLE_EVENTS without duplicates.
+#   6. Compute base fee, extraordinary fee (with 15% discount if > 3 events), total
+#      payment, and generate a unique swimmer ID via generate_swimmer_id().
+#   7. Append the 8-element swimmer record to swimmersmatrixxx.
+# - Output: Updates swimmersmatrixxx in place with new swimmer records and prints
+#   each swimmer's ID and itemized payment breakdown.
 def register_swimmers(swimmersmatrixxx):
     print("\nAvailable events:")
     print("50 free, 100 free, 200 free, 400 free, 800 free, 1500 free,")
@@ -188,7 +282,7 @@ def register_swimmers(swimmersmatrixxx):
             raw_club = input("Insert club: ").strip()
         club = format_text(raw_club)
 
-        # Use of nested loop to make sure the user gives a positive number for age
+        # Use of while to make sure the user gives a positive number for age
         age = int(input("Age: "))
         while age <= 0:
             print("Only positive numbers will be accepted")
@@ -197,12 +291,17 @@ def register_swimmers(swimmersmatrixxx):
         cat = category(age)
         print("Category:", cat)
 
-        # Use of break to end the registration immediately when the swimmer is 10 years or younger
+        # Use of break to end the registration immediately when the swimmer is
+        # 10 years or younger
         if cat == "Not old enough to participate":
-            print("You are not eligible for the competition. Returning to menu.")
+            print(
+                "You are not eligible for the competition. "
+                "Returning to menu."
+            )
             break
 
-        # With this while we verify that the birth year the user gave is valid, using the birth year of the oldest person alive and the current year
+        # With this while we verify that the birth year the user gave is valid,
+        # using the birth year of the oldest person alive and 2026
         birth_year = int(input("Birth year: "))
         while birth_year <= 1909 or birth_year > 2026:
             print("Please enter a valid birth year.")
@@ -211,108 +310,195 @@ def register_swimmers(swimmersmatrixxx):
         born_leap = is_leap_year(birth_year)
         print("Born in a leap year:", born_leap)
 
-        # It ensures that the user only gives a "yes" or "no".
-        want_extra = input("\nDo you want to add extraordinary events? (yes/no): ").strip().lower()
+        # Ensures that the user only gives "yes" or "no".
+        want_extra = input(
+            "\nDo you want to add extraordinary events? (yes/no): "
+        ).strip().lower()
         while want_extra != "yes" and want_extra != "no":
             print("Invalid answer. Please type 'yes' or 'no'.")
-            want_extra = input("Do you want to add extraordinary events? (yes/no): ").strip().lower()
+            want_extra = input(
+                "Do you want to add extraordinary events? (yes/no): "
+            ).strip().lower()
 
         # List for the extraordinary events.
         selected_events = []
 
         if want_extra == "yes":
-            # It ensures that the number of events is positive and between 1 and 15 (the limit of the extr. events).
+            # Ensures that the number of events is positive and between 1 and
+            # 15.
             extra_count = int(input("Number of extraordinary events (1-15): "))
             while extra_count <= 0 or extra_count > len(AVAILABLE_EVENTS):
                 print("Please enter a valid number between 1 and 15.")
-                extra_count = int(input("Number of extraordinary events (1-15): "))
+                extra_count = int(
+                    input("Number of extraordinary events (1-15): "))
 
             for i in range(extra_count):
-                event_name = input(f"Enter name for extraordinary event #{i + 1}: ").strip().lower()
-                # This ensures that the event exists in the official list of events (AVAILABLE_EVENTS) and is not duplicated
-                while event_name not in AVAILABLE_EVENTS or event_name in selected_events:
+                event_name = input(
+                    f"Enter name for extraordinary event #{i + 1}: "
+                ).strip().lower()
+                # Ensures that the event exists in AVAILABLE_EVENTS and is not
+                # duplicated
+                while (
+                    event_name not in AVAILABLE_EVENTS
+                    or event_name in selected_events
+                ):
                     if event_name not in AVAILABLE_EVENTS:
-                        print("Invalid event. Choose strictly from the available events list.")
+                        print(
+                            "Invalid event. Choose strictly from the "
+                            "available events list."
+                        )
                     else:
-                        print("Event already selected for this swimmer. Choose a different one.")
-                    event_name = input(f"Enter name for extraordinary event #{i + 1}: ").strip().lower()
+                        print(
+                            "Event already selected for this swimmer. "
+                            "Choose a different one."
+                        )
+                    event_name = input(
+                        f"Enter name for extraordinary event #{i + 1}: "
+                    ).strip().lower()
                 selected_events.append(event_name)
         else:
             extra_count = 0
 
-        # We calculate the cost for the swimmer.
+        # Calculate the cost for the swimmer.
         base = calculate_base_fee()
         extra_cost = extraordinary(extra_count)
         total_payment = base + extra_cost
 
-        # It gives the swimmer ID and appends it to the matrix.
+        # Generate the swimmer ID and append it to the matrix.
         swimmer_id = generate_swimmer_id(name, club, age)
-        swimmersdata = [name, club, age, cat, born_leap, selected_events, total_payment, swimmer_id]
+        swimmersdata = [
+            name,
+            club,
+            age,
+            cat,
+            born_leap,
+            selected_events,
+            total_payment,
+            swimmer_id]
         swimmersmatrixxx.append(swimmersdata)
 
-        # For the looks and to print the swimmer's data
+        # Print the swimmer's data
         print("\n------ Swimmer data ------")
         print("Swimmer ID:", swimmer_id)
         print("Base registration fee:", base)
         print("Total price for extraordinary events:", extra_cost)
         print("Total to pay for", name, ":", total_payment)
 
-        # Validates that the response is still "yes" or "no".
-        seguirregistro = input("\nDo you want to add another swimmer? (yes/no): ").strip().lower()
+        # Validates that the response is "yes" or "no".
+        seguirregistro = input(
+            "\nDo you want to add another swimmer? (yes/no): "
+        ).strip().lower()
         while seguirregistro != "yes" and seguirregistro != "no":
             print("Invalid answer. Please type 'yes' or 'no'.")
-            seguirregistro = input("Do you want to add another swimmer? (yes/no): ").strip().lower()
+            seguirregistro = input(
+                "\nDo you want to add another swimmer? (yes/no): "
+            ).strip().lower()
 
 
-#This function gives the user the option in the menu to search for a swimmer with the name, club, ID, event.
+# Following the feedback, a function for the search_records was agregated,
+# so the option 2 in the main can be used without crashing.
+# ALGORITHM:
+# - Input: Active swimmers matrix (swimmersmatrixxx) and a non-empty search
+#   keyword (query) entered by the user.
+# - Process:
+#   1. Return early if swimmersmatrixxx is empty.
+#   2. Read and normalize query using .strip().lower(), ensuring it is not blank.
+#   3. Iterate over every row in swimmersmatrixxx and check case-insensitive
+#      substring matches against name (row[0]), club (row[1]), ID (row[7]), and
+#      each event inside row[5].
+#   4. Format matching rows with comma-separated events and store them in results.
+# - Output: Prints a fancy_grid table with all matching records (or a "No
+#   coincidences found" message if results is empty).
+def search_records(swimmersmatrixxx):
     if len(swimmersmatrixxx) == 0:
         print("\nNo swimmers registered yet.")
         return
 
-    query = input("\nEnter swimmer name, club, ID, or event to search: ").strip().lower()
+    query = input(
+        "\nEnter swimmer name, club, ID, or event to search: "
+    ).strip().lower()
     while len(query) == 0:
         print("Search query cannot be empty.")
-        query = input("Enter swimmer name, club, ID, or event to search: ").strip().lower()
+        query = input(
+            "Enter swimmer name, club, ID, or event to search: "
+        ).strip().lower()
 
-    found_count = 0
-    print("\n--- Search Results ---")
+    # It collects all the matching records and for each row in the matrix it
+    # checks the name (row[0]), club (row[1]), and ID (row[7]).
+    results = []
     for row in swimmersmatrixxx:
         name_lower = row[0].lower()
         club_lower = row[1].lower()
         id_lower = row[7].lower()
 
-        # Checks if the search text matches any of the swimmer's registered events
+        # Checks if the search text matches any of the swimmer's registered
+        # events
         event_match = False
         for ev in row[5]:
             if query in ev.lower():
                 event_match = True
 
-        if (query in name_lower) or (query in club_lower) or (query in id_lower) or event_match:
-            found_count += 1
-            print(f"[{row[7]}] {row[0]} | Club: {row[1]} | Cat: {row[3]} | Events: {row[5]} | Total: ${row[6]}")
+        if (query in name_lower) or (query in club_lower) or (
+                query in id_lower) or event_match:
+            eventstring = ""
+            if len(row[5]) > 0:
+                for j in range(len(row[5])):
+                    if j == 0:
+                        eventstring = row[5][j]
+                    else:
+                        eventstring = eventstring + ", " + row[5][j]
+            else:
+                eventstring = "None"
+            results.append([row[7], row[0], row[1], row[3],
+                           eventstring, f"${row[6]}"])
 
-    if found_count == 0:
-        print("No coincidencies found for:", query)
+    print("\n--- Search Results ---")
+    if len(results) == 0:
+        print("No coincidences found for:", query)
+    else:
+        print(
+            tabulate(
+                results,
+                headers=[
+                    "ID",
+                    "Name",
+                    "Club",
+                    "Category",
+                    "Events",
+                    "Total"],
+                tablefmt="fancy_grid"))
 
 
-# With this function we give the summary of the registration with the matrix and adding the looks(making it look preetier with lines) and to keep it out of the main.
+# It shows the registration summary and at the end it calls teamstats() to
+# generate the club report.
+# ALGORITHM:
+# - Input: Active swimmers matrix (swimmersmatrixxx).
+# - Process:
+#   1. Return early if swimmersmatrixxx is empty.
+#   2. Iterate through all swimmers to accumulate total_income, count leap-year
+#      athletes, and format event lists into summary_table rows.
+#   3. Print the full registration table with tabulate and compute averageincome.
+#   4. Invoke teamstats(swimmersmatrixxx, "meet_summary.txt") for per-club totals.
+# - Output: Displays the full registration summary table, aggregate financial
+#   metrics, club statistics table, and exports meet_summary.txt.
 def show_summary(swimmersmatrixxx):
     if len(swimmersmatrixxx) == 0:
         print("\nNo swimmers registered to display summary.")
         return
 
-    print("\n-------------------------------")
-    print("   FINAL REGISTRATION SUMMARY  ")
-    print("-------------------------------")
+    print("\n--- FINAL REGISTRATION SUMMARY ---")
 
     total_income = 0
     leap_year_count = 0
+# With this summary matrix we can display all registered swimmers cleanly
+# using the library imported'tabulate'.
+    summary_table = []
 
-    #This loop helps to registrate the data of each swimmer.
     for i in range(len(swimmersmatrixxx)):
         row = swimmersmatrixxx[i]
         name = row[0]
         club = row[1]
+        cat = row[3]
         leap = row[4]
         events = row[5]
         total = row[6]
@@ -322,7 +508,6 @@ def show_summary(swimmersmatrixxx):
         if leap:
             leap_year_count += 1
 
-        # Use of strings (also changing x to i in the whole code) because it started giving erros for confusions.
         eventstring = ""
         if len(events) > 0:
             for j in range(len(events)):
@@ -333,7 +518,21 @@ def show_summary(swimmersmatrixxx):
         else:
             eventstring = "None"
 
-        print(f"{i + 1}. [{swimmer_id}] {name} ({club}) - Total: ${total} | Extraordinary events: {eventstring}")
+        summary_table.append(
+            [i + 1, swimmer_id, name, club, cat, eventstring, f"${total}"])
+
+    print(
+        tabulate(
+            summary_table,
+            headers=[
+                "#",
+                "ID",
+                "Name",
+                "Club",
+                "Category",
+                "Extra Events",
+                "Total"],
+            tablefmt="fancy_grid"))
 
     averageincome = total_income / len(swimmersmatrixxx)
 
@@ -345,10 +544,26 @@ def show_summary(swimmersmatrixxx):
 
     teamstats(swimmersmatrixxx, "meet_summary.txt")
 
-# The main f(x) was changed to only have the menu with the options to make it more organized.
+
+# Main function to control the menu.
+# ALGORITHM:
+# - Input: Interactive menu selections ("1" through "6") and load confirmations
+#   ("yes"/"no") entered by the user.
+# - Process:
+#   1. Initialize an empty swimmersmatrixxx, target filename ("registrations.txt"),
+#      and the boolean guard file_saved = False.
+#   2. Loop continuously until option == "6", displaying the 6 menu choices.
+#   3. Dispatch execution to register_swimmers(), search_records(), show_summary(),
+#      save_to_file() (setting file_saved = True), or load_from_file() (only if
+#      file_saved is True and user confirms).
+# - Output: Orchestrates the entire CLI session and terminates cleanly upon
+#   selecting option "6".
 def main():
     swimmersmatrixxx = []
     filename = "registrations.txt"
+    # With this boolean, we can verify if the file has been already saved
+    # before trying to load it.
+    file_saved = False
 
     print("\n===============================")
     print("    MEET REGISTRATION 2026     ")
@@ -375,13 +590,25 @@ def main():
         elif option == "4":
             if len(swimmersmatrixxx) > 0:
                 save_to_file(swimmersmatrixxx, filename)
+                file_saved = True
             else:
-                print("\nNothing to save. Register at least one swimmer first.")
+                print(
+                    "\nNothing to save. "
+                    "Register at least one swimmer first."
+                )
         elif option == "5":
-            confirm = input("Make sure 'registrations.txt' exists in your folder. Load now? (yes/no): ").strip().lower()
-            if confirm == "yes":
-                swimmersmatrixxx = load_from_file(filename)
-                print(f"\nLoaded {len(swimmersmatrixxx)} swimmer(s) from {filename}.")
+            # Checks if a file has already been saved before trying to load it.
+            if not file_saved:
+                print(
+                    "\nNo saved file found yet. Please save registrations "
+                    "(option 4) before loading."
+                )
+            else:
+                confirm = input(
+                    "Load data from 'registrations.txt'? (yes/no): "
+                ).strip().lower()
+                if confirm == "yes":
+                    swimmersmatrixxx = load_from_file(filename)
         elif option == "6":
             print("\nExiting MEET REGISTRATION 2026. Goodbye!")
         else:
@@ -389,3 +616,9 @@ def main():
 
 
 main()
+
+
+          
+    
+
+
