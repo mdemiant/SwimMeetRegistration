@@ -1,38 +1,55 @@
 SwimMeetRegistration
 
-Swimming competitions are events where swimmers compete across various disciplines (butterfly, backstroke, breaststroke, freestyle) and distances (50, 100, 200, 400, 800, and 1500 meters); swimmers must register for their chosen events and record their times for each one.
+In any competition, regardless of the sport, all participants must be registered. In large-scale events, processing a high number of competitors manually can be extremely difficult and exhausting, as many factors must be taken into account—such as registration fees, specific events, club organization, age-group management, and the handling of errors or exceptions (e.g., minimum age requirements, duplicate event entries, or maximum event limits).
 
-Once swimmers have recorded their times, they are organized into heats—each consisting of eight swimmers assigned to specific lanes—based on those previously recorded times.
+This project addresses the registration process for a swimming competition.
 
-Typically, the fastest swimmers are placed in the center lanes, while the slower ones are assigned to the outer lanes.
-Each event has a designated day and time, ensuring the competition runs efficiently.
+Swimming competitions are events where swimmers compete across various disciplines (butterfly, backstroke, breaststroke, freestyle) and distances (50, 100, 200, 400, 800, and 1500 meters)
 
-"Swim Meet Registration" is a program that simulates this entire process, everything that goes on behind the scenes of a competition. It collects information on each swimmer (name, age, events, and times) and organizes their registration among the large pool of entrants.
-
-Essentially, the program will use the swimmer's registered data to organize all their events, assigning them to heats based on their times and scheduling the days they will swim according to their specific events and the timetable, in doing so simulating this complex organizational process.
+"Swim Meet Registration" is a program that simulates the entire process of registration in a swimming competition, everything that goes on behind the scenes of a competition. It collects information on each swimmer (name, age, events,club, fees, etc.) and organizes their registration among the large pool of entrants.
 
 This project is very interesting because organizing a competition involves more than just registering athletes; it entails gathering, processing, and coordinating many people within the competition schedule and for that, there is nothing better than a program or software that streamlines the entire process.
 
 The main purpose of this project is to simulate a real-life problem or system in order to learn how it works and understand the underlying processes involved, while simultaneously applying lessons learned in programming classes.
 
-Algorithm:
+The program includes the following options in its menu.
 
-1.	Start the program
-2.	Display competition information and requirements (costs, available events, time limits, etc.)
+1.	Register swimmers
+2.	Search swimmer / club / events
+3.	View registration summary and club stats
+4.	Save registrations to file
+5.	Load registrations from file
+6.	Exit
+
+The key features that the program include are:
+
+Automatic age-based categorization: The program automatically assigns swimmers to the appropriate category based on their age. It also prevents the registration of swimmers who do not meet the minimum age requirement for the competition and accounts for leap years.
+
+Input validation: The program removes unnecessary whitespace, validates birth years, prevents the registration of non-existent events, and includes error-handling mechanisms.
+
+Fee management: A base fee of $1,000 is applied, with an additional charge of $300 for each extra event; a 15% discount is automatically applied when a swimmer registers for 4 or more events.
+
+ID generation: Each swimmer is assigned a unique ID, created by combining the first three letters of their club, their initials, and their age.
+
+Multi-criteria search: Users can perform partial searches by swimmer name, club name, ID, or registered events; the program then displays the swimmer along with all their relevant statistics.
+
+Exportable reports: A final summary report containing all registration data and statistics can be exported.
+
+Summarized General Algorithm:
 
 Input:
-
-4.	 Enter the swimmer's name
-5.	 Enter their age
-6.	 Have swimmers select their events
-7.	 Have them enter the times for each event
+1.	Menu options (1-6)
+2. Registration details (name,club,age,year of birth, extra events yes/no, num of events, name of events)
+3. Search query (name, club, ID, event)
+4. Save and load decision (yes/no)
    
 Process
-
-9.	 Determine their category based on their age
-10.	 Organize swimmers into heats for each event based on their times
+5. Initialize the registration matrix for each swimmer and display the menu until option 6 (exit) is reached.
+6. Validate all inputs to prevent errors, assign categories, account for leap years, calculate fees—including any applicable discounts—and generate the ID.
+7.Search for records and calculate financial totals overall and by club.
+8. Save the record, send it back to the matrix along with all the swimmers, and save the record to a text file.
     
 Output:
-
-12.	 Generate the swimmer's final registration record, showing the schedule they are competing
-13.	 Generate the final schedule with all swimmers organized into heats for each event
+9. Unique ID of each swimmer along with their purchase summary.
+10.Tables with the registration results (club stats, registration summary and search results)
+11.The generated text files (registrations.txt and meet_summary.txt).
