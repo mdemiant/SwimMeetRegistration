@@ -38,18 +38,29 @@ Exportable reports: A final summary report containing all registration data and 
 Summarized General Algorithm:
 
 Input:
-1.	Menu options (1-6)
-2. Registration details (name,club,age,year of birth, extra events yes/no, num of events, name of events)
-3. Search query (name, club, ID, event)
-4. Save and load decision (yes/no)
+
+Menu options (1-6)
+
+Registration details (name,club,age,year of birth, extra events yes/no, num of events, name of events)
+
+Search query (name, club, ID, event)
+
+Save and load decision (yes/no)
    
-Process
-5. Initialize the registration matrix for each swimmer and display the menu until option 6 (exit) is reached.
-6. Validate all inputs to prevent errors, assign categories, account for leap years, calculate fees—including any applicable discounts—and generate the ID.
-7.Search for records and calculate financial totals overall and by club.
-8. Save the record, send it back to the matrix along with all the swimmers, and save the record to a text file.
+Process:
+
+Initialize the registration matrix for each swimmer and display the menu until option 6 (exit) is reached.
+
+Validate all inputs to prevent errors, assign categories, account for leap years, calculate fees—including any applicable discounts—and generate the ID
+
+Search for records and calculate financial totals overall and by club.
+
+Save the record, send it back to the matrix along with all the swimmers, and save the record to a text file.
     
 Output:
-9. Unique ID of each swimmer along with their purchase summary.
-10.Tables with the registration results (club stats, registration summary and search results)
-11.The generated text files (registrations.txt and meet_summary.txt).
+
+Unique ID of each swimmer along with their purchase summary.
+
+Tables with the registration results (club stats, registration summary and search results)
+
+The generated text files (registrations.txt and meet_summary.txt).
